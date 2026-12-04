@@ -85,7 +85,7 @@ async fn sftp(state: &AppState, conn_id: &str) -> R<Arc<SftpSession>> {
 pub async fn sftp_realpath(state: State<'_, AppState>, conn_id: String, path: String) -> R<String> {
     let s = sftp(&state, &conn_id).await?;
     let p = if path.is_empty() { ".".to_string() } else { path };
-    Ok(s.canonicalize(p).await.e()?.to_string_lossy().to_string())
+    s.canonicalize(p).await.e()
 }
 
 #[tauri::command]
@@ -93,7 +93,7 @@ pub async fn sftp_list(state: State<'_, AppState>, conn_id: String, path: String
     let s = sftp(&state, &conn_id).await?;
     let mut out = Vec::new();
     for e in s.read_dir(path.clone()).await.e()? {
-        let name = e.file_name().to_string_lossy().to_string();
+        let name = e.file_name();
         let full = join_remote(&path, &name);
         let m = e.metadata();
         let is_link = m.is_symlink();
@@ -154,7 +154,7 @@ pub async fn sftp_remove(state: State<'_, AppState>, conn_id: String, path: Stri
     let mut dirs = Vec::new();
     while let Some(d) = stack.pop() {
         for e in s.read_dir(d.clone()).await.e()? {
-            let p = join_remote(&d, &e.file_name().to_string_lossy());
+            let p = join_remote(&d, &e.file_name());
             if e.metadata().is_dir() {
                 stack.push(p);
             } else {
@@ -276,7 +276,7 @@ pub async fn sftp_download(
             while let Some((r, l)) = stack.pop() {
                 tokio::fs::create_dir_all(&l).await.e()?;
                 for e in s.read_dir(r.clone()).await.e()? {
-                    let name = e.file_name().to_string_lossy().to_string();
+                    let name = e.file_name();
                     let rp = join_remote(&r, &name);
                     let lp = l.join(&name);
                     let m = e.metadata();
@@ -365,7 +365,7 @@ pub async fn sftp_upload(
                 }
                 for e in std::fs::read_dir(&l).e()? {
                     let e = e.e()?;
-                    let name = e.file_name().to_string_lossy().to_string();
+                    let name = e.file_name();
                     let m = std::fs::metadata(e.path()).e()?;
                     let rp = join_remote(&r, &name);
                     if m.is_dir() {
