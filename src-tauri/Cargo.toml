@@ -1,0 +1,35 @@
+[package]
+name = "omnissh"
+version = "0.1.0"
+description = "OmniSSH - SSH terminal + SFTP file manager in one"
+authors = ["OmniSSH contributors"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.89"
+
+[lib]
+name = "omnissh_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+# 使用 ring 作为加密后端（纯 Rust/少量 C），便于交叉编译到 Android / iOS
+russh = { version = "0.65", default-features = false, features = ["flate2", "ring", "rsa"] }
+russh-sftp = "4"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
