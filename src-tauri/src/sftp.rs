@@ -365,7 +365,7 @@ pub async fn sftp_upload(
                 }
                 for e in std::fs::read_dir(&l).e()? {
                     let e = e.e()?;
-                    let name = e.file_name();
+                    let name = e.file_name().to_string_lossy().to_string();
                     let m = std::fs::metadata(e.path()).e()?;
                     let rp = join_remote(&r, &name);
                     if m.is_dir() {
